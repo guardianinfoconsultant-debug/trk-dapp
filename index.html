@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TRK DApp</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.6.2/dist/ethers.min.js"></script>
+</head>
+<body style="font-family: Arial; padding:40px">
+
+<h2>TRK DApp</h2>
+
+<button onclick="connectWallet()">Connect Wallet</button>
+<p id="wallet"></p>
+
+<input id="ref" placeholder="Referrer address"/>
+<button onclick="register()">Register</button>
+
+<button onclick="deposit()">Deposit 0.01 BNB</button>
+
+<script>
+const contractAddress = "0xABCD1234....";
+
+const abi = [
+ "function register(address _referrer)",
+ "function deposit() payable"
+];
+
+let signer, contract;
+
+async function connectWallet(){
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  signer = await provider.getSigner();
+  document.getElementById("wallet").innerText = await signer.getAddress();
+  contract = new ethers.Contract(contractAddress, abi, signer);
+}
+
+async function register(){
+  const ref = document.getElementById("ref").value;
+  await contract.register(ref);
+  alert("Registered");
+}
+
+async function deposit(){
+  await contract.deposit({ value: ethers.parseEther("0.01") });
+  alert("Deposited");
+}
+</script>
+
+</body>
+</html>
